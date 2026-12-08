@@ -51,7 +51,7 @@ const useKakaoLoader = () => {
       })
     }
     kakaoPromise
-      .them(() => setReady(true))
+      .then(() => setReady(true))
       .catch((e) => setError(e))
 
   }, [])
