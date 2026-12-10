@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from 'react'
+import React, { useMemo, useState, useEffect } from 'react'
 import MapView from '../components/MapView'
 import bikeData from '../assets/seoul_bike_stations.json'
+import { useLocation } from 'react-router-dom'
 
 
 const typeButtons = [
@@ -13,6 +14,14 @@ const typeButtons = [
 const MapPage = () => {
   const [q, setQ] = useState('')
   const [typeFilter, setTypeFilter] = useState('ALL')
+  const [selectedSpot, setSelectedSpot] = useState(null)
+  const { state } = useLocation()
+
+  useEffect(() => {
+    if (state?.selectedSpot) {
+      setSelectedSpot(state.selectedSpot)
+    }
+  }, [state?.selectedSpot])
 
   const typeFilterBtn = (type) => {
     if (typeFilter === 'ALL') return true
@@ -44,6 +53,22 @@ const MapPage = () => {
     }).slice(0, 50)
   }, [q, typeFilter])
 
+  const isSameSpot = (a, b) => (
+    a?.station_name == b?.station_name &&
+      a?.lat == b?.lat &&
+      a?.lng == b?.lng
+  )
+  
+
+  const spotsToShow = useMemo(()=>{
+    if (!selectedSpot) return filtered
+
+    if(filtered.some((f)=>isSameSpot(f,selectedSpot))) {
+      return filtered
+    }
+    return [selectedSpot, ...filtered]
+  }, [filtered, selectedSpot])
+
 
   return (
     <div className='grid gap-4 lg:h-[calc(100vh-2rem)] lg:grid-cols-[360px_minmax(0,1fr)]'>
@@ -53,7 +78,7 @@ const MapPage = () => {
           <p className='text-xs text-slate-500'>마커나 목록을 누르면 위치를 보여줘요</p>
         </div>
         <div className='grid h-[45vh] lg:h-auto lg:flex-1'>
-          <MapView />
+          <MapView spots={spotsToShow} selectedSpot={selectedSpot} />
         </div>
       </section>
       <aside className='flex min-h-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:order-first'>
@@ -81,21 +106,25 @@ const MapPage = () => {
               return (
                 <button
                   type='button'
+                  key={btn.key}
                   onClick={() => setTypeFilter(btn.key)}
                   className={`rounded-full px-3 py-1 text-xs font-semibold transition ${isActive
-                      ? 'bg-blue-600 text-white'
-                      : 'border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
+                    ? 'bg-blue-600 text-white'
+                    : 'border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
                     }`}
                 >
                   {btn.key}
-                  </button>
+                </button>
               )
             })}
           </div>
         </div>
         <ul className='max-h-[60vh] flex-1 space-y-2 overflow-auto p-3 lg:max-h-none'>
           {filtered.map((item, idx) => (
-            <li key={idx} className='cursor-pointer rounded-xl border border-slate-200 p-3 transition hover:border-slate-300 hover:bg-slate-50'>
+            <li
+              onClick={() => setSelectedSpot(item)}
+              key={idx}
+              className='cursor-pointer rounded-xl border border-slate-200 p-3 transition hover:border-slate-300 hover:bg-slate-50'>
               <div className='min-w-0'>
                 <div className='truncate text-sm font-semibold'>
                   {item.station_name}
