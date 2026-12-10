@@ -1,5 +1,21 @@
 import React, { useEffect, useRef } from 'react'
 import useKakaoLoader from '../hooks/useKakaoLoader'
+// import { useFavoritesContext } from '../contexts/FavoritesContext'
+
+export const getDirectionUrl = (spot) =>
+  `https://map.kakao.com/link/to/${encodeURIComponent(spot.station_name)},${spot.lat},${spot.lng}`
+
+
+const makeInfoHtml = (spot) => `
+  <div class="p-2 min-w-[160px]">
+    <div class="font-semibold text-sm">${spot.station_name}</div>
+    <div class="text-xs text-slate-500 mt-1">${spot.address || '-'}</div>
+    <div class="text-xs text-slate-500">거치대 ${spot.total_racks ?? '-'}대</div>
+    <a href="${getDirectionUrl(spot)}" target="_blank" rel="noreferrer" class="mt-2 inline-block rounded bg-yellow-300 px-2 py-0.5 text-xs font-semibold text-slate-900">
+      길찾기
+    </a>
+  </div>
+`
 
 const MapView = ({ selectedSpot, spots = [] }) => {
   const mapRef = useRef(null)
@@ -38,26 +54,18 @@ const MapView = ({ selectedSpot, spots = [] }) => {
     map.setLevel(3)
 
     const marker = markersRef.current.find(
-      (m) => m.spot?.name == selectedSpot.name
+      (m) => m.spot?.station_name == selectedSpot.station_name
     )
 
     if (marker && infoRef.current) {
-      infoRef.current.setContent(
-        `
-        <div class="p-2 min-w-[160px]">
-                    <div class="font-semibold text-sm">${selectedSpot.name}</div>
-                    <div class="text-xs text-slate-500 mt-1">${selectedSpot.detail || '-'}</div>
-                    <div class="text-xs text-slate-500">${selectedSpot.phone || '-'}</div>
-                </div>
-        `
-      )
+      infoRef.current.setContent(makeInfoHtml(selectedSpot))
       infoRef.current.open(map, marker)
     }
 
   }, [ready, selectedSpot])
 
   useEffect(() => {
-    if (!ready || !mapRef.current || mapInstanceRef.current) return
+    if (!ready || !mapInstanceRef.current) return
 
     const map = mapInstanceRef.current
 
@@ -73,15 +81,7 @@ const MapView = ({ selectedSpot, spots = [] }) => {
       markersRef.current.push(marker)
       window.kakao.maps.event.addListener(marker, 'click', () => {
         if (infoRef.current) {
-          infoRef.current.setContent(
-            `
-            <div class="p-2 min-w-[160px]">
-                          <div class="font-semibold text-sm">${spot.name}</div>
-                          <div class="text-xs text-slate-500 mt-1">${spot.detail || '-'}</div>
-                          <div class="text-xs text-slate-500">${spot.phone || '-'}</div>
-              </div>
-            `
-          )
+          infoRef.current.setContent(makeInfoHtml(spot))
           infoRef.current.open(map, marker)
         }
       })

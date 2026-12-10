@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react'
-import MapView from '../components/MapView'
+import MapView ,{getDirectionUrl} from '../components/MapView'
 import bikeData from '../assets/seoul_bike_stations.json'
 import { useLocation } from 'react-router-dom'
 
@@ -124,7 +124,10 @@ const MapPage = () => {
             <li
               onClick={() => setSelectedSpot(item)}
               key={idx}
-              className='cursor-pointer rounded-xl border border-slate-200 p-3 transition hover:border-slate-300 hover:bg-slate-50'>
+              className={`cursor-pointer rounded-xl border p-3 transition ${selectedSpot?.station_name === item.station_name
+                ? 'border-blue-500 bg-blue-50/60 ring-2 ring-blue-500/20'
+                : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                }`}>
               <div className='min-w-0'>
                 <div className='truncate text-sm font-semibold'>
                   {item.station_name}
@@ -142,9 +145,12 @@ const MapPage = () => {
                 </div>
 
               </div>
-              <span>0.{idx}km</span>
+              <a href={getDirectionUrl(item)} target="_blank" rel="noreferrer" className="mt-2 inline-block rounded bg-yellow-300 px-2 py-0.5 text-xs font-semibold text-slate-900">
+                길찾기
+              </a>
             </li>
           ))}
+
         </ul >
       </aside >
     </div >
